@@ -45,7 +45,7 @@ resource "aws_vpc_security_group_egress_rule" "salida_efs_instancias" {
 #AllTrafic
 resource "aws_vpc_security_group_egress_rule" "salida_internet_instancias" {
   security_group_id = aws_security_group.mi-sg-efs-instancia-14.id
-  ip_protocol = -1
+  ip_protocol = "-1"
   #from_port = 0
   #to_port = 0
   cidr_ipv4 = "0.0.0.0/0"
@@ -64,15 +64,34 @@ resource "aws_vpc_security_group_ingress_rule" "entrada_efs" {
 
 
 
- #resource "aws_instance" "mi_instancia_efs" { 
- # ami           = var.ami_id  
- # instance_type = var.tipo_instancia               
- # key_name      = var.nombre_llave  
- # security_groups = [aws_security_group.mi-sg-efs-14.name] 
- # count = var.cantidad_instancias
- # tags = {
- #   Name = "Mi instancia EFS - ${count.index + 1}"
- # }
- # vpc_security_group_ids = [aws_security_group.mi-sg-efs-instancia-14.id] 
- #}
+#Crear EFS
+resource "aws_efs_file_system" "efs-terraform" {
+  creation_token = "Mi-EFS-Terraform-14"
+  encrypted = true
+  tags = {
+    Name = "EFS-Terraform-BC"
+  }
+}
+
+
+ resource "aws_instance" "mi_instancia_efs" { 
+  ami           = var.ami_id  
+  instance_type = var.tipo_instancia               
+  key_name      = var.nombre_llave  
+  count = var.cantidad_instancias
+  tags = {
+    Name = "Mi instancia EFS Terraform - ${count.index + 1}"
+  }
+  vpc_security_group_ids = [aws_security_group.mi-sg-efs-instancia-14.id] 
+ }
+
+
+resource "aws_efs_mount_target" "mi-efs-mount-target" {
+  file_system_id = aws_efs_file_system.efs-terraform.id
+  subnet_id = aws_instance.mi_instancia_efs[0].subnet_id
+  security_groups =[aws_security_group.mi-sg-efs-14.id]
+}
+
+
+
 
