@@ -7,7 +7,7 @@ provider "aws" {
 resource "aws_security_group" "mi-sg-rds" {
  name        = "mi-security-group-rds"
  description = "Security Group PostgreSQL"
- vpc_id      = "vpc-0d525517771575651"
+ vpc_id      = "vpc-0fbc4e64c8b944d42"
  tags = {
    Name = "SG-RDS"
  }
@@ -26,12 +26,12 @@ resource "aws_vpc_security_group_ingress_rule" "postgresql" {
 resource "aws_db_subnet_group" "mi-subnet-group" {
  name = "mi-subnet-group-rds"
  subnet_ids = [
-   "subnet-09813e2f8d5a42b78",
-   "subnet-0683ab7e3cff043f3",
-   "subnet-082dde53460f5393b",
-   "subnet-00b792b9f33ec13e1",
-   "subnet-032a181e07799834d",
-   "subnet-0ecfa5a12ba10a5da",
+   "subnet-0c6f05559c22a2045",
+   "subnet-06c6a8e672646a9ec",
+   "subnet-094da8719fb5bc185",
+   "subnet-0d45ce00ae404eda2",
+   "subnet-0522af05c7948d4e5",
+   "subnet-09c5221e371202e7b",
    
  ]
  tags = {
@@ -76,4 +76,10 @@ aws_security_group.mi-sg-rds.id
  tags = {
    Name = "Mi-Cluster-PostgreSQL"
  }
+ 
+}
+
+resource "aws_db_cluster_snapshot" "mi-bakup"{
+  db_cluster_identifier = aws_rds_cluster.mi-cluster.id
+  db_cluster_snapshot_identifier = "mi-snapshot-22112026"
 }
